@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sign In — Parkify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="auth-layout">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="auth-brand">
+        <div class="auth-brand-icon"><i class="fas fa-parking"></i></div>
+        <div class="auth-brand-name">Park<span>ify</span></div>
+      </div>
+      <h2 class="auth-tagline">Welcome back to<br><span>Smart Parking</span></h2>
+      <p class="auth-desc">Sign in to manage your vehicles, book parking slots, and track your wallet — all in one place.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><i class="fas fa-map-pin"></i><div class="auth-feature-text"><strong>Real-Time Slots</strong><span>See availability instantly</span></div></div>
+        <div class="auth-feature"><i class="fas fa-wallet"></i><div class="auth-feature-text"><strong>Digital Wallet</strong><span>Auto-billing on exit</span></div></div>
+        <div class="auth-feature"><i class="fas fa-history"></i><div class="auth-feature-text"><strong>Full History</strong><span>All sessions tracked</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <a href="{{ url_for('index') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to home</a>
+      <div class="auth-header">
+        <h2>Sign In</h2>
+        <p>Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-wrap"><i class="fas fa-envelope input-icon"></i><input type="email" id="email" class="form-control" placeholder="you@example.com" required></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap"><i class="fas fa-lock input-icon"></i><input type="password" id="password" class="form-control" placeholder="Your password" required><button type="button" id="toggle-password"><i class="fas fa-eye"></i></button></div>
+        </div>
+        <button type="submit" class="btn-auth"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+      </form>
+      <div class="auth-divider"><span>Quick Access</span></div>
+      <div class="admin-hint">
+        <strong>Admin Demo</strong><br>
+        Email: <code>admin@smartpark.com</code><br>
+        Password: <code>admin123</code><br><br>
+        <strong>User Demo</strong><br>
+        Email: <code>aryan@demo.com</code><br>
+        Password: <code>demo123</code>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/backend_bridge.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

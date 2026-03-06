@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Vehicle Management — Parkify Admin</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="sidebar-overlay"></div>
+<div class="app-layout">
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon" style="background:#845ef7;"><i class="fas fa-shield-alt"></i></div><div class="sidebar-logo-text">Park<span style="color:#845ef7;">ify</span> Admin</div></div>
+    <div class="sidebar-role-badge"><i class="fas fa-crown"></i> Admin Panel</div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="{{ url_for('admin_dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+      <div class="sidebar-section">Management</div>
+      <a href="{{ url_for('admin_users') }}" class="nav-link"><i class="fas fa-users"></i> Users</a>
+      <a href="{{ url_for('admin_vehicles_page') }}" class="nav-link active"><i class="fas fa-car"></i> Vehicles</a>
+      <a href="{{ url_for('admin_parking') }}" class="nav-link"><i class="fas fa-parking"></i> Parking Slots</a>
+      <div class="sidebar-section">Finance</div>
+      <a href="{{ url_for('admin_wallet') }}" class="nav-link"><i class="fas fa-wallet"></i> Wallet & Txns</a>
+      <a href="{{ url_for('admin_reports') }}" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a>
+      <div class="sidebar-section">System</div>
+      <a href="{{ url_for('admin_settings') }}" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><div class="sidebar-user-avatar" style="background:#845ef7;" id="header-avatar">A</div><div class="sidebar-user-info"><div class="sidebar-user-name" id="header-user-name">Admin</div><div class="sidebar-user-role">System Administrator</div></div></div>
+      <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="main-content">
+    <header class="app-header">
+      <button class="sidebar-toggle" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <span class="header-title">Vehicle Management</span>
+      <div class="header-spacer"></div>
+      <button class="header-btn" id="darkmode-btn"><i class="fas fa-moon"></i></button>
+    </header>
+    <main class="page-content">
+      <div class="page-header"><div class="page-header-left"><h1>Vehicle Management</h1><p>View all registered vehicles and control their access.</p></div></div>
+      <div class="card">
+        <div class="card-header">
+          <h3>All Vehicles</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="vehicle-search" placeholder="Search plate, make..." class="form-control" style="width:220px;">
+            <select id="vehicle-type-filter" class="form-control" style="width:auto;"><option value="all">All Types</option><option value="car">Car</option><option value="bike">Bike</option><option value="suv">SUV</option></select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Plate</th><th>Make &amp; Model</th><th>Type</th><th>Color</th><th>Owner</th><th>RFID</th><th>Status</th><th>Added</th><th>Action</th></tr></thead>
+            <tbody id="admin-vehicles-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/backend_bridge.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded', () => { const u = requireAuth('admin'); if (!u) return; document.getElementById('header-avatar').textContent = u.avatar||'A'; document.getElementById('header-user-name').textContent = u.name; initAdminVehicles(); });</script>
+</body>
+</html>

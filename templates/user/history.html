@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Parking History — Parkify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="sidebar-overlay"></div>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon"><i class="fas fa-parking"></i></div><div class="sidebar-logo-text">Park<span>ify</span></div></div>
+    <div class="sidebar-role-badge"><i class="fas fa-user"></i> User Panel</div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Main</div>
+      <a href="{{ url_for('user_dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="{{ url_for('user_parking') }}" class="nav-link"><i class="fas fa-parking"></i> Parking Slots</a>
+      <div class="sidebar-section">Manage</div>
+      <a href="{{ url_for('user_vehicles') }}" class="nav-link"><i class="fas fa-car"></i> My Vehicles</a>
+      <a href="{{ url_for('user_wallet') }}" class="nav-link"><i class="fas fa-wallet"></i> Wallet</a>
+      <a href="{{ url_for('user_history') }}" class="nav-link active"><i class="fas fa-history"></i> History</a>
+      <div class="sidebar-section">Account</div>
+      <a href="{{ url_for('user_settings') }}" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><div class="sidebar-user-avatar" id="header-avatar">A</div><div class="sidebar-user-info"><div class="sidebar-user-name" id="header-user-name">User</div><div class="sidebar-user-role">User Account</div></div></div>
+      <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="main-content">
+    <header class="app-header">
+      <button class="sidebar-toggle" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <span class="header-title">Parking History</span>
+      <div class="header-spacer"></div>
+      <button class="header-btn" id="darkmode-btn"><i class="fas fa-moon"></i></button>
+    </header>
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-header-left"><h1>Parking History</h1><p>Full record of all your parking sessions.</p></div>
+        <div class="page-header-actions"><button class="btn btn-outline" id="export-history-btn"><i class="fas fa-download"></i> Export CSV</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>All Sessions <span id="history-count" style="font-size:0.78rem;color:var(--text-muted);font-weight:400;margin-left:6px;"></span></h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="history-search" placeholder="Search slot/vehicle..." class="form-control" style="width:200px;">
+            <select id="status-filter" class="form-control" style="width:auto;"><option value="all">All Status</option><option value="completed">Completed</option><option value="active">Active</option></select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Slot</th><th>Vehicle</th><th>Entry Time</th><th>Exit Time</th><th>Duration</th><th>Charge</th><th>Status</th></tr></thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+        <div id="history-pagination" style="padding:12px 16px;"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/backend_bridge.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/user.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded', () => { const u = requireAuth('user'); if (u) initHistory(); });</script>
+</body>
+</html>

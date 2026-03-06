@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard — Parkify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.active-session-card{background:linear-gradient(135deg,#0f1923,#0d2b25);border-radius:12px;padding:20px;color:#fff;}
+.as-header{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:0.9rem;font-weight:600;}
+.as-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.as-item{background:rgba(255,255,255,0.07);border-radius:8px;padding:10px 14px;}
+.as-label{font-size:0.7rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px;}
+.as-val{font-size:0.95rem;font-weight:700;}
+.vehicle-icon{width:32px;height:32px;border-radius:8px;background:var(--primary-light);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;}
+.rfid-code{background:var(--bg);padding:2px 8px;border-radius:4px;font-size:0.78rem;border:1px solid var(--border);}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#51cf66;display:inline-block;animation:pulse-dot 1.5s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(81,207,102,0.5);}50%{box-shadow:0 0 0 6px rgba(81,207,102,0);}}
+</style>
+</head>
+<body>
+<div id="sidebar-overlay"></div>
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon"><i class="fas fa-parking"></i></div><div class="sidebar-logo-text">Park<span>ify</span></div></div>
+    <div class="sidebar-role-badge"><i class="fas fa-user"></i> User Panel</div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Main</div>
+      <a href="{{ url_for('user_dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="{{ url_for('user_parking') }}" class="nav-link"><i class="fas fa-parking"></i> Parking Slots</a>
+      <div class="sidebar-section">Manage</div>
+      <a href="{{ url_for('user_vehicles') }}" class="nav-link"><i class="fas fa-car"></i> My Vehicles</a>
+      <a href="{{ url_for('user_wallet') }}" class="nav-link"><i class="fas fa-wallet"></i> Wallet</a>
+      <a href="{{ url_for('user_history') }}" class="nav-link"><i class="fas fa-history"></i> History</a>
+      <div class="sidebar-section">Account</div>
+      <a href="{{ url_for('user_settings') }}" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><div class="sidebar-user-avatar" id="header-avatar">A</div><div class="sidebar-user-info"><div class="sidebar-user-name" id="header-user-name">User</div><div class="sidebar-user-role">User Account</div></div></div>
+      <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="app-header">
+      <button class="sidebar-toggle" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <span class="header-title">Dashboard</span>
+      <div class="header-spacer"></div>
+      <button class="header-btn" id="darkmode-btn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+      <div class="header-user-wrap"><div class="header-avatar" id="header-avatar-top">A</div><span class="header-user-name" id="header-user-name-top"></span></div>
+    </header>
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-header-left"><h1>Welcome back! 👋</h1><p>Here's what's happening with your parking today.</p></div>
+        <div class="page-header-actions"><a href="{{ url_for('user_parking') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Book Slot</a></div>
+      </div>
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card" style="--stat-color:#00c9a7;"><div class="stat-icon"><i class="fas fa-wallet"></i></div><div class="stat-info"><div class="stat-value" id="stat-wallet">₹0</div><div class="stat-label">Wallet Balance</div></div></div>
+        <div class="stat-card" style="--stat-color:#845ef7;"><div class="stat-icon"><i class="fas fa-car"></i></div><div class="stat-info"><div class="stat-value" id="stat-vehicles">0</div><div class="stat-label">Registered Vehicles</div></div></div>
+        <div class="stat-card" style="--stat-color:#51cf66;"><div class="stat-icon"><i class="fas fa-parking"></i></div><div class="stat-info"><div class="stat-value" id="stat-slots">0</div><div class="stat-label">Available Slots</div></div></div>
+        <div class="stat-card" style="--stat-color:#339af0;"><div class="stat-icon"><i class="fas fa-history"></i></div><div class="stat-info"><div class="stat-value" id="stat-sessions">0</div><div class="stat-label">Total Sessions</div></div></div>
+      </div>
+      <!-- BODY GRID -->
+      <div class="card-grid">
+        <div class="card"><div class="card-header"><h3><i class="fas fa-parking" style="color:var(--primary);margin-right:8px;"></i>Active Session</h3></div><div class="card-body"><div id="active-session-box"></div></div></div>
+        <div class="card"><div class="card-header"><h3><i class="fas fa-chart-line" style="color:var(--secondary);margin-right:8px;"></i>Wallet Trend</h3><a href="{{ url_for('user_wallet') }}" class="btn btn-outline btn-sm">View All</a></div><div class="card-body"><canvas id="wallet-chart" width="400" height="160"></canvas></div></div>
+      </div>
+      <!-- RECENT HISTORY -->
+      <div class="card">
+        <div class="card-header"><h3><i class="fas fa-history" style="color:var(--info);margin-right:8px;"></i>Recent Parking History</h3><a href="{{ url_for('user_history') }}" class="btn btn-outline btn-sm">View All</a></div>
+        <div class="table-responsive"><table class="data-table"><thead><tr><th>Slot</th><th>Vehicle</th><th>Entry</th><th>Duration</th><th>Charge</th><th>Status</th></tr></thead><tbody id="recent-history"><tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Loading...</td></tr></tbody></table></div>
+      </div>
+
+      <!-- IOT: GATE SIMULATION -->
+      <div class="card-grid" style="margin-top:0;">
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-door-open" style="color:var(--primary);margin-right:8px;"></i>Gate Simulation <span style="font-size:0.72rem;background:rgba(0,201,167,0.12);color:var(--primary);padding:2px 8px;border-radius:20px;margin-left:6px;font-weight:600;">IoT</span></h3>
+          </div>
+          <div class="card-body">
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">Simulate RFID scan + camera plate read at mall gate entry.</p>
+            <div class="form-row" style="gap:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">RFID Tag</label>
+                <input type="text" id="gate-rfid" class="form-control" placeholder="e.g. RFID-A1B2C3">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Vehicle Number</label>
+                <input type="text" id="gate-plate" class="form-control" placeholder="e.g. MH-12-AB-1234">
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
+              <button class="btn btn-primary" onclick="simulateGateEntry()"><i class="fas fa-sign-in-alt"></i> Simulate Entry</button>
+              <div id="gate-result" style="font-size:0.85rem;font-weight:600;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-camera" style="color:var(--secondary);margin-right:8px;"></i>Camera Slot Update <span style="font-size:0.72rem;background:rgba(132,94,247,0.12);color:var(--secondary);padding:2px 8px;border-radius:20px;margin-left:6px;font-weight:600;">IoT</span></h3>
+          </div>
+          <div class="card-body">
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">Simulate camera detecting a vehicle entering or leaving a slot.</p>
+            <div class="form-row" style="gap:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Slot Code</label>
+                <select id="cam-slot" class="form-control">
+                  <option value="">Select slot...</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Mark As</label>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                  <button class="btn btn-danger btn-sm" style="flex:1;" onclick="updateSlotStatus('occupied')"><i class="fas fa-car"></i> Occupied</button>
+                  <button class="btn btn-primary btn-sm" style="flex:1;" onclick="updateSlotStatus('available')"><i class="fas fa-check"></i> Empty</button>
+                </div>
+              </div>
+            </div>
+            <div id="cam-result" style="font-size:0.85rem;font-weight:600;margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IOT: LIVE SLOT MAP -->
+      <div class="card" style="margin-top:0;">
+        <div class="card-header">
+          <h3><i class="fas fa-map-marked-alt" style="color:var(--success);margin-right:8px;"></i>Live Slot Status <span style="font-size:0.72rem;background:rgba(81,207,102,0.12);color:var(--success);padding:2px 8px;border-radius:20px;margin-left:6px;font-weight:600;">Live</span></h3>
+          <div style="display:flex;gap:16px;font-size:0.75rem;align-items:center;">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#51cf66;margin-right:4px;"></span>Empty</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ff6b6b;margin-right:4px;"></span>Occupied</span>
+            <button class="btn btn-outline btn-sm" onclick="refreshLiveSlots()"><i class="fas fa-sync-alt"></i> Refresh</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="iot-lane-recommendation" style="margin-bottom:14px;padding:10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:0.82rem;"></div>
+          <div id="iot-slot-grid" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/backend_bridge.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/user.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const u = requireAuth('user'); if (!u) return;
+  document.getElementById('header-avatar-top').textContent = u.avatar || u.name[0];
+  document.getElementById('header-user-name-top').textContent = u.name;
+  initUserDashboard();
+});
+</script>
+
+<script>
+// ─── IoT: Gate Entry Simulation ──────────────────────────
+async function simulateGateEntry() {
+  const rfid  = document.getElementById('gate-rfid').value.trim();
+  const plate = document.getElementById('gate-plate').value.trim().toUpperCase();
+  const res_el= document.getElementById('gate-result');
+  if(!rfid || !plate){ showToast('Enter RFID tag and vehicle number','warning'); return; }
+  res_el.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+  res_el.style.color = 'var(--text-muted)';
+  try {
+    const r = await fetch('/gate/entry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rfid_id:rfid,vehicle_number:plate})});
+    const d = await r.json();
+    if(d.status==='gate_opened'){
+      res_el.style.color='#2f9e44';
+      res_el.innerHTML='<i class="fas fa-check-circle" style="color:#51cf66;"></i> '+d.message+' (<strong>'+d.vehicle+'</strong>)';
+      showToast(d.message,'success');
+    } else {
+      res_el.style.color='#c92a2a';
+      res_el.innerHTML='<i class="fas fa-times-circle" style="color:#ff6b6b;"></i> ACCESS DENIED — '+(d.message||'');
+      showToast('Denied: '+(d.message||''),'error');
+    }
+  } catch(e){ res_el.innerHTML='Network error'; showToast('Network error','error'); }
+}
+
+// ─── IoT: Camera Slot Update ──────────────────────────────
+async function updateSlotStatus(newStatus) {
+  const sel = document.getElementById('cam-slot');
+  const slotId = sel.value;
+  const res_el = document.getElementById('cam-result');
+  if(!slotId){ showToast('Select a slot first','warning'); return; }
+  const r = await fetch('/camera/slot-update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot_id:parseInt(slotId),status:newStatus})});
+  const d = await r.json();
+  if(d.success){
+    res_el.style.color='#2f9e44';
+    res_el.innerHTML='<i class="fas fa-check-circle" style="color:#51cf66;"></i> '+d.message;
+    showToast(d.message,'success');
+    refreshLiveSlots();
+  } else {
+    res_el.style.color='#c92a2a';
+    res_el.innerHTML='<i class="fas fa-times-circle"></i> '+(d.message||'Error');
+    showToast(d.message||'Error','error');
+  }
+}
+
+// ─── IoT: Refresh Live Slot Grid ──────────────────────────
+async function refreshLiveSlots() {
+  const grid = document.getElementById('iot-slot-grid');
+  const laneEl = document.getElementById('iot-lane-recommendation');
+  if(grid) grid.innerHTML='<span style="color:var(--text-muted);font-size:0.8rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</span>';
+
+  // Load slot status
+  const slots = await fetch('/slots/status').then(r=>r.json()).catch(()=>[]);
+  if(grid){
+    if(!slots.length){ grid.innerHTML='<span style="color:var(--text-muted);">No slots found.</span>'; }
+    else {
+      grid.innerHTML = slots.map(s=>{
+        const isEmpty = s.status==='empty'||s.status==='available';
+        const bg = isEmpty?'#51cf66':'#ff6b6b';
+        const icon = isEmpty?'fa-parking':'fa-car';
+        return `<div title="Slot ${s.slot_code} — Lane ${s.lane} — ${s.status}" style="width:52px;height:52px;border-radius:8px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.62rem;font-weight:700;color:#fff;cursor:default;transition:all 0.2s;">
+          <i class="fas ${icon}" style="font-size:0.85rem;margin-bottom:2px;"></i>
+          ${s.slot_code}
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // Load lane recommendation
+  const lanes = await fetch('/lanes/recommendation').then(r=>r.json()).catch(()=>[]);
+  if(laneEl){
+    if(!lanes.length){ laneEl.innerHTML='<span style="color:var(--text-muted);">All slots occupied.</span>'; }
+    else {
+      const top = lanes[0];
+      const colors=['#51cf66','#339af0','#ffa94d'];
+      laneEl.innerHTML = '<strong style="margin-right:8px;"><i class="fas fa-star" style="color:#ffd43b;"></i> Recommended:</strong>'
+        + lanes.map((l,i)=>`<span style="display:inline-block;margin-right:10px;background:${colors[i%3]};color:#fff;padding:2px 10px;border-radius:12px;font-size:0.75rem;font-weight:700;">Lane ${l.lane}: ${l.empty_slots} free</span>`).join('');
+    }
+  }
+
+  // Also populate slot dropdown
+  const sel = document.getElementById('cam-slot');
+  if(sel && slots.length){
+    sel.innerHTML = slots.map(s=>`<option value="${s.slot_id}">[${s.slot_code}] Lane ${s.lane} — ${s.status}</option>`).join('');
+  }
+}
+
+// Auto-load IoT data after bridge ready
+document.addEventListener('DOMContentLoaded', ()=>{ setTimeout(refreshLiveSlots, 500); });
+</script>
+
+</body>
+</html>

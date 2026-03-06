@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Parkify — Smart Parking Management System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🅿</text></svg>">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav" id="main-nav">
+  <div class="nav-brand"><div class="nav-brand-icon"><i class="fas fa-parking"></i></div><div class="nav-brand-name">Park<span>ify</span></div></div>
+  <div class="nav-spacer"></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <div class="nav-cta">
+    <a href="{{ url_for('login') }}" class="btn-nav-outline">Sign In</a>
+    <a href="{{ url_for('register') }}?new=1" class="btn-nav-primary">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-bolt"></i> AI-Powered Parking Platform</div>
+    <h1 class="hero-title">Smart Parking,<br><span>Zero Hassle.</span></h1>
+    <p class="hero-desc">Manage parking slots, track vehicles, and automate billing — all from one intelligent dashboard. Real-time monitoring. Instant booking.</p>
+    <div class="hero-btns">
+      <a href="{{ url_for('register') }}?new=1" class="btn-hero-primary"><i class="fas fa-rocket"></i> Start For Free</a>
+      <a href="{{ url_for('login') }}" class="btn-hero-outline"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat-item"><div class="hero-stat-num">30<span>+</span></div><div class="hero-stat-label">Parking Slots</div></div>
+      <div class="hero-stat-item"><div class="hero-stat-num">99<span>%</span></div><div class="hero-stat-label">Uptime</div></div>
+      <div class="hero-stat-item"><div class="hero-stat-num">&#x20B9;0</div><div class="hero-stat-label">Setup Cost</div></div>
+      <div class="hero-stat-item"><div class="hero-stat-num">24<span>/7</span></div><div class="hero-stat-label">Monitoring</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-header">
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Everything you need to manage parking</h2>
+    <p class="section-desc">A complete platform built for modern parking facilities — from small lots to multi-level complexes.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,201,167,0.12);color:#00c9a7;"><i class="fas fa-map-marker-alt"></i></div>
+      <h3>Real-Time Slot Monitoring</h3>
+      <p>Live view of all parking slots with instant status updates. Know which slots are free, occupied, or reserved.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(132,94,247,0.12);color:#845ef7;"><i class="fas fa-wallet"></i></div>
+      <h3>Digital Wallet & Auto-Billing</h3>
+      <p>Add money to wallet and get auto-charged at exit. No manual payment needed. Full transaction history.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,107,107,0.12);color:#ff6b6b;"><i class="fas fa-car"></i></div>
+      <h3>Multi-Vehicle Management</h3>
+      <p>Register multiple vehicles with RFID tags. Quick entry and exit with automatic vehicle recognition.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(51,154,240,0.12);color:#339af0;"><i class="fas fa-chart-bar"></i></div>
+      <h3>Analytics & Reports</h3>
+      <p>Detailed daily and monthly revenue reports. Export CSV data for accounting and audits.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,169,77,0.12);color:#ffa94d;"><i class="fas fa-shield-alt"></i></div>
+      <h3>Role-Based Access Control</h3>
+      <p>Separate portals for admins and users. Fine-grained permissions ensure data security.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(81,207,102,0.12);color:#51cf66;"><i class="fas fa-mobile-alt"></i></div>
+      <h3>Responsive Design</h3>
+      <p>Access from any device — desktop, tablet, or mobile. Fully responsive UI with dark mode support.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section-header">
+    <div class="section-tag" style="background:rgba(0,201,167,0.1);color:#00c9a7;">How It Works</div>
+    <h2 class="section-title" style="color:#fff;">Get parked in 4 easy steps</h2>
+    <p class="section-desc" style="color:rgba(255,255,255,0.45);">From registration to exit — the whole process is seamless and automated.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-item"><div class="step-num">1</div><h3>Register</h3><p>Create your account and add your vehicles with RFID tags.</p></div>
+    <div class="step-item"><div class="step-num">2</div><h3>Top Up Wallet</h3><p>Add money to your digital wallet using UPI, card, or net banking.</p></div>
+    <div class="step-item"><div class="step-num">3</div><h3>Book a Slot</h3><p>View real-time availability and book your parking slot instantly.</p></div>
+    <div class="step-item"><div class="step-num">4</div><h3>Auto-Checkout</h3><p>Drive out and get auto-billed. No manual payment needed.</p></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="section-header">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Simple, transparent pricing</h2>
+    <p class="section-desc">No hidden fees. Pay only for what you use.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="pricing-name">Basic</div>
+      <div class="pricing-price">&#x20B9;30<span>/hr</span></div>
+      <div class="pricing-desc">For cars &amp; sedans</div>
+      <ul class="pricing-features">
+        <li><i class="fas fa-check"></i> Up to 2 vehicles</li>
+        <li><i class="fas fa-check"></i> Digital wallet</li>
+        <li><i class="fas fa-check"></i> Parking history</li>
+        <li><i class="fas fa-check"></i> Email notifications</li>
+      </ul>
+      <button class="btn-pricing btn-pricing-outline" onclick="window.location.href='{{ url_for('register') }}?new=1'">Get Started</button>
+    </div>
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Most Popular</div>
+      <div class="pricing-name">Standard</div>
+      <div class="pricing-price">&#x20B9;50<span>/hr</span></div>
+      <div class="pricing-desc">For SUVs &amp; large vehicles</div>
+      <ul class="pricing-features">
+        <li><i class="fas fa-check"></i> Up to 5 vehicles</li>
+        <li><i class="fas fa-check"></i> RFID auto-entry</li>
+        <li><i class="fas fa-check"></i> Priority slots</li>
+        <li><i class="fas fa-check"></i> CSV export</li>
+        <li><i class="fas fa-check"></i> 24/7 support</li>
+      </ul>
+      <button class="btn-pricing" onclick="window.location.href='{{ url_for('register') }}?new=1'">Get Started</button>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-name">Bikes</div>
+      <div class="pricing-price">&#x20B9;15<span>/hr</span></div>
+      <div class="pricing-desc">For motorcycles &amp; scooters</div>
+      <ul class="pricing-features">
+        <li><i class="fas fa-check"></i> Unlimited vehicles</li>
+        <li><i class="fas fa-check"></i> Compact slot booking</li>
+        <li><i class="fas fa-check"></i> Parking history</li>
+        <li><i class="fas fa-check"></i> Wallet auto-pay</li>
+      </ul>
+      <button class="btn-pricing btn-pricing-outline" onclick="window.location.href='{{ url_for('register') }}?new=1'">Get Started</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">Park<span>ify</span></div>
+      <div class="footer-brand-desc">Smart Parking Management System. Simplifying urban mobility with intelligent technology.</div>
+    </div>
+    <div>
+      <div class="footer-title">Product</div>
+      <div class="footer-links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="{{ url_for('login') }}">Login</a><a href="{{ url_for('register') }}?new=1">Register</a></div>
+    </div>
+    <div>
+      <div class="footer-title">Access</div>
+      <div class="footer-links"><a href="{{ url_for('user_dashboard') }}">User Dashboard</a><a href="{{ url_for('admin_dashboard') }}">Admin Panel</a></div>
+    </div>
+    <div>
+      <div class="footer-title">Legal</div>
+      <div class="footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="#">Contact</a></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2024 <b>Parkify</b>. All rights reserved.</span>
+    <span>Built with <i class="fas fa-heart" style="color:#ff6b6b;"></i> for smarter cities</span>
+  </div>
+</footer>
+
+<script>
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+// Particles
+const pc = document.getElementById('particles');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `left:${Math.random()*100}%;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*8}s;opacity:${0.1+Math.random()*0.3}`;
+  pc.appendChild(p);
+}
+</script>
+<script src="{{ url_for('static', filename='js/backend_bridge.js') }}"></script>
+</body>
+</html>

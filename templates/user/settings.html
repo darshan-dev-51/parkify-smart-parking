@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Settings — Parkify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="sidebar-overlay"></div>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon"><i class="fas fa-parking"></i></div><div class="sidebar-logo-text">Park<span>ify</span></div></div>
+    <div class="sidebar-role-badge"><i class="fas fa-user"></i> User Panel</div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Main</div>
+      <a href="{{ url_for('user_dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="{{ url_for('user_parking') }}" class="nav-link"><i class="fas fa-parking"></i> Parking Slots</a>
+      <div class="sidebar-section">Manage</div>
+      <a href="{{ url_for('user_vehicles') }}" class="nav-link"><i class="fas fa-car"></i> My Vehicles</a>
+      <a href="{{ url_for('user_wallet') }}" class="nav-link"><i class="fas fa-wallet"></i> Wallet</a>
+      <a href="{{ url_for('user_history') }}" class="nav-link"><i class="fas fa-history"></i> History</a>
+      <div class="sidebar-section">Account</div>
+      <a href="{{ url_for('user_settings') }}" class="nav-link active"><i class="fas fa-cog"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><div class="sidebar-user-avatar" id="header-avatar">A</div><div class="sidebar-user-info"><div class="sidebar-user-name" id="header-user-name">User</div><div class="sidebar-user-role">User Account</div></div></div>
+      <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="main-content">
+    <header class="app-header">
+      <button class="sidebar-toggle" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <span class="header-title">Settings</span>
+      <div class="header-spacer"></div>
+      <button class="header-btn" id="darkmode-btn"><i class="fas fa-moon"></i></button>
+    </header>
+    <main class="page-content">
+      <div class="page-header"><div class="page-header-left"><h1>Account Settings</h1><p>Manage your profile and security preferences.</p></div></div>
+      <div class="card-grid">
+        <!-- Profile -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-user" style="color:var(--primary);margin-right:8px;"></i>Profile Information</h3></div>
+          <div class="card-body">
+            <form id="profile-form">
+              <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="s-name" class="form-control" placeholder="Your name"></div>
+              <div class="form-group"><label class="form-label">Email Address</label><input type="email" id="s-email" class="form-control" placeholder="Email" disabled></div>
+              <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" id="s-phone" class="form-control" placeholder="Phone"></div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Profile</button>
+            </form>
+          </div>
+        </div>
+        <!-- Password -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-lock" style="color:var(--secondary);margin-right:8px;"></i>Change Password</h3></div>
+          <div class="card-body">
+            <form id="password-form">
+              <div class="form-group"><label class="form-label">Current Password</label><input type="password" id="s-current-pwd" class="form-control" placeholder="Current password" required></div>
+              <div class="form-group"><label class="form-label">New Password</label><input type="password" id="s-new-pwd" class="form-control" placeholder="New password (min 6 chars)" required></div>
+              <div class="form-group"><label class="form-label">Confirm New Password</label><input type="password" id="s-confirm-pwd" class="form-control" placeholder="Confirm new password" required></div>
+              <button type="submit" class="btn btn-secondary"><i class="fas fa-key"></i> Change Password</button>
+            </form>
+          </div>
+        </div>
+        <!-- Notifications -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-bell" style="color:var(--warning);margin-right:8px;"></i>Notification Preferences</h3></div>
+          <div class="card-body">
+            <div class="settings-row" style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+              <div><strong style="font-size:0.875rem;">Parking Alerts</strong><div style="font-size:0.78rem;color:var(--text-muted);">Get notified when session starts/ends</div></div>
+              <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-row" style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+              <div><strong style="font-size:0.875rem;">Wallet Alerts</strong><div style="font-size:0.78rem;color:var(--text-muted);">Low balance warnings</div></div>
+              <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-row" style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+              <div><strong style="font-size:0.875rem;">Promotional Emails</strong><div style="font-size:0.78rem;color:var(--text-muted);">Offers and updates</div></div>
+              <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+            </div>
+            <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="showToast('Preferences saved!','success')"><i class="fas fa-save"></i> Save Preferences</button>
+          </div>
+        </div>
+        <!-- Appearance -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-palette" style="color:var(--accent);margin-right:8px;"></i>Appearance</h3></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+              <div><strong style="font-size:0.875rem;">Dark Mode</strong><div style="font-size:0.78rem;color:var(--text-muted);">Toggle dark/light theme</div></div>
+              <label class="toggle"><input type="checkbox" id="dark-mode-toggle"><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/backend_bridge.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/user.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded', () => { const u = requireAuth('user'); if (u) initSettings(); });</script>
+</body>
+</html>

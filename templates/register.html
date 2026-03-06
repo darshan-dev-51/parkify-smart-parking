@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Register — Parkify</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.role-selection-label{display:block;font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:10px;}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.role-card{position:relative;cursor:pointer;}
+.role-card input[type="radio"]{position:absolute;opacity:0;width:0;height:0;}
+.role-card-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 12px;border:2px solid var(--border);border-radius:12px;background:var(--bg);transition:all 0.25s ease;text-align:center;}
+.role-card:hover .role-card-inner{border-color:var(--primary);background:var(--primary-light);}
+.role-card input[type="radio"]:checked + .role-card-inner{border-color:var(--primary);background:var(--primary-light);box-shadow:0 0 0 3px rgba(0,201,167,0.15);}
+.role-card-icon{width:42px;height:42px;border-radius:50%;background:rgba(0,201,167,0.1);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--primary);transition:all 0.25s;}
+.role-card input[type="radio"]:checked + .role-card-inner .role-card-icon{background:var(--primary);color:#fff;}
+.role-card-title{font-size:0.88rem;font-weight:700;color:var(--text);}
+.role-card-desc{font-size:0.72rem;color:var(--text-muted);line-height:1.4;}
+.role-card-check{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;font-size:0.6rem;display:none;align-items:center;justify-content:center;}
+.role-card input[type="radio"]:checked ~ .role-card-check{display:flex;}
+.auth-right{overflow-y:auto;max-height:100vh;align-items:flex-start;padding-top:32px;padding-bottom:32px;}
+.auth-form-wrap{width:100%;max-width:400px;margin:0 auto;}
+</style>
+</head>
+<body>
+<div class="auth-layout">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="auth-brand">
+        <div class="auth-brand-icon"><i class="fas fa-parking"></i></div>
+        <div class="auth-brand-name">Park<span>ify</span></div>
+      </div>
+      <h2 class="auth-tagline">Join <span>Parkify</span> today<br>and park smarter</h2>
+      <p class="auth-desc">Create your account in seconds and start managing your parking effortlessly.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><i class="fas fa-car"></i><div class="auth-feature-text"><strong>Multi-Vehicle Support</strong><span>Register up to 5 vehicles</span></div></div>
+        <div class="auth-feature"><i class="fas fa-credit-card"></i><div class="auth-feature-text"><strong>Wallet System</strong><span>Auto-pay on checkout</span></div></div>
+        <div class="auth-feature"><i class="fas fa-bell"></i><div class="auth-feature-text"><strong>Notifications</strong><span>Stay updated in real time</span></div></div>
+      </div>
+      <div class="auth-dots"><div class="auth-dot"></div><div class="auth-dot active"></div><div class="auth-dot"></div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <a href="{{ url_for('index') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to home</a>
+      <div class="auth-header">
+        <h2>Create Account</h2>
+        <p>Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+      </div>
+      <form id="register-form">
+        <!-- Role Selection -->
+        <label class="role-selection-label">I want to sign up as</label>
+        <div class="role-cards">
+          <label class="role-card">
+            <input type="radio" name="account-role" id="role-user" value="user" checked>
+            <div class="role-card-inner">
+              <div class="role-card-icon"><i class="fas fa-user"></i></div>
+              <div class="role-card-title">User</div>
+              <div class="role-card-desc">Book slots, manage vehicles &amp; wallet</div>
+            </div>
+            <div class="role-card-check"><i class="fas fa-check"></i></div>
+          </label>
+          <label class="role-card">
+            <input type="radio" name="account-role" id="role-admin" value="admin">
+            <div class="role-card-inner">
+              <div class="role-card-icon"><i class="fas fa-shield-alt"></i></div>
+              <div class="role-card-title">Admin</div>
+              <div class="role-card-desc">Manage parking, users &amp; reports</div>
+            </div>
+            <div class="role-card-check"><i class="fas fa-check"></i></div>
+          </label>
+        </div>
+        <!-- Admin key field (shown only for admin) -->
+        <div class="form-group" id="admin-key-group" style="display:none;">
+          <label class="form-label">Admin Access Key</label>
+          <div class="input-wrap">
+            <i class="fas fa-key input-icon"></i>
+            <input type="password" id="admin-key" class="form-control" placeholder="Enter admin access key">
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;"><i class="fas fa-info-circle"></i> Use key: <code style="background:var(--border);padding:2px 5px;border-radius:4px;">parkify@admin</code></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-wrap"><i class="fas fa-user input-icon"></i><input type="text" id="name" class="form-control" placeholder="Aryan Mehta" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-wrap"><i class="fas fa-envelope input-icon"></i><input type="email" id="email" class="form-control" placeholder="you@example.com" required></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <div class="input-wrap"><i class="fas fa-phone input-icon"></i><input type="tel" id="phone" class="form-control" placeholder="+91-9XXXXXXXXX" required></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap"><i class="fas fa-lock input-icon"></i><input type="password" id="password" class="form-control" placeholder="Min. 6 characters" required><button type="button" class="toggle-password"><i class="fas fa-eye"></i></button></div>
+          <div class="strength-bar-wrap"><div id="strength-bar"></div></div>
+          <div id="strength-text"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-wrap"><i class="fas fa-lock input-icon"></i><input type="password" id="confirm-password" class="form-control" placeholder="Repeat password" required><button type="button" class="toggle-password"><i class="fas fa-eye"></i></button></div>
+        </div>
+        <!-- Role badge preview -->
+        <div id="role-badge-preview" style="margin-bottom:18px;padding:10px 14px;border-radius:10px;background:rgba(0,201,167,0.08);border:1px solid rgba(0,201,167,0.2);font-size:0.82rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;">
+          <i class="fas fa-user" id="role-badge-icon" style="color:var(--primary);"></i>
+          <span id="role-badge-text">You are signing up as a <strong style="color:var(--primary);">User</strong> — you can book and manage parking slots.</span>
+        </div>
+        <button type="submit" class="btn-auth" id="register-btn"><i class="fas fa-user-plus"></i> Create Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/backend_bridge.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

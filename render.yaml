@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: parkify
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_ACCESS_KEY
+        value: parkify@admin
+      - key: RATE_CAR
+        value: "30"
+      - key: RATE_BIKE
+        value: "15"
+      - key: RATE_SUV
+        value: "50"
+    disk:
+      name: parkify-db
+      mountPath: /opt/render/project/src
+      sizeGB: 1
