@@ -659,27 +659,182 @@ select.form-control { cursor: pointer; }
 }
 .chart-bar:hover .chart-tooltip { opacity: 1; }
 
-/* ─── SLOT GRID ──────────────────────────────────────────── */
-.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 12px; }
-.slot-item {
-  border-radius: 10px;
-  padding: 12px 8px;
-  text-align: center;
+/* ─── 2D PARKING LOT ─────────────────────────────────────── */
+.parking-lot {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.parking-zone {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid var(--border);
+}
+.parking-zone-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.parking-zone-badge {
+  background: var(--primary);
+  color: #fff;
   font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 14px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+}
+.parking-zone-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.parking-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.parking-row {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.parking-road {
+  height: 36px;
+  background: linear-gradient(90deg, var(--border) 0%, var(--border) 100%);
+  border-radius: 4px;
+  margin: 4px 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.parking-road::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--text-muted) 0, var(--text-muted) 18px, transparent 18px, transparent 30px);
+  opacity: 0.35;
+}
+.parking-road-label {
+  font-size: 0.65rem;
   font-weight: 700;
+  color: var(--text-muted);
+  opacity: 0.5;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  z-index: 1;
+}
+/* Individual parking slot */
+.parking-slot {
+  width: 80px;
+  min-height: 56px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   cursor: pointer;
   transition: all var(--transition);
-  border: 2px solid transparent;
   position: relative;
+  border: 2px dashed transparent;
+  padding: 6px 4px;
 }
-.slot-item.available { background: rgba(81,207,102,0.12); border-color: rgba(81,207,102,0.3); color: #2f9e44; }
-.slot-item.occupied  { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.3); color: #c92a2a; cursor: not-allowed; }
-.slot-item.reserved  { background: rgba(255,169,77,0.12);  border-color: rgba(255,169,77,0.3);  color: #e67700; }
-.slot-item.maintenance { background: var(--bg); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
-.slot-item.available:hover { transform: scale(1.06); box-shadow: 0 4px 14px rgba(81,207,102,0.25); }
-.slot-icon { font-size: 1.2rem; margin-bottom: 4px; }
-.slot-id { font-size: 0.85rem; font-weight: 800; }
-.slot-type { font-size: 0.65rem; opacity: 0.75; }
+/* top row: border on bottom (facing road) */
+.parking-row.top .parking-slot {
+  border-bottom-style: dashed;
+  border-left-style: solid;
+  border-right-style: solid;
+  border-top-style: solid;
+  border-radius: 6px 6px 2px 2px;
+}
+/* bottom row: border on top (facing road) */
+.parking-row.bottom .parking-slot {
+  border-top-style: dashed;
+  border-left-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-radius: 2px 2px 6px 6px;
+}
+/* Status colors */
+.parking-slot.available {
+  background: rgba(81,207,102,0.10);
+  border-color: rgba(81,207,102,0.35);
+  color: #2f9e44;
+}
+.parking-slot.occupied {
+  background: rgba(255,107,107,0.10);
+  border-color: rgba(255,107,107,0.35);
+  color: #c92a2a;
+  cursor: not-allowed;
+}
+.parking-slot.reserved {
+  background: rgba(255,169,77,0.10);
+  border-color: rgba(255,169,77,0.35);
+  color: #e67700;
+  cursor: not-allowed;
+}
+.parking-slot.maintenance {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.parking-slot.available:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 16px rgba(81,207,102,0.3);
+  background: rgba(81,207,102,0.18);
+  z-index: 2;
+}
+.parking-slot-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.parking-slot-code {
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-family: var(--mono);
+  line-height: 1;
+}
+.parking-slot-type {
+  font-size: 0.58rem;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+/* Pulse animation for available slots */
+.parking-slot.available::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgba(81,207,102,0.2);
+  animation: slotPulse 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes slotPulse {
+  0%, 100% { opacity: 0; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+/* Responsive */
+@media (max-width: 600px) {
+  .parking-slot { width: 60px; min-height: 46px; }
+  .parking-slot-code { font-size: 0.65rem; }
+  .parking-slot-icon { font-size: 1rem; }
+  .parking-road { height: 28px; }
+}
+/* Legacy compat */
+.slot-grid { display: flex; flex-direction: column; gap: 0; }
 
 /* ─── TOGGLE SWITCH ──────────────────────────────────────── */
 .toggle-wrap { display: flex; align-items: center; gap: 10px; }

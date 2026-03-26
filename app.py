@@ -101,24 +101,42 @@ def _seed_data(app):
         db.session.commit()
         print("[Parkify] Demo vehicles seeded for Aryan Mehta")
 
-    # Parking slots (30 slots across 3 zones)
+    # Parking slots — only 20 camera-monitored slots: A01–A10 and B01–B10 (all car type)
     if ParkingSlot.query.count() == 0:
         slots = []
-        for zone in ['A', 'B', 'C']:
+        for zone, lane_num in [('A', 1), ('B', 2)]:
             for i in range(1, 11):
                 num = str(i).zfill(2)
-                slot_type = 'car' if i <= 6 else ('bike' if i <= 8 else 'suv')
-                lane_num = ['A','B','C'].index(zone) + 1
                 slots.append(ParkingSlot(
                     slot_code=f'{zone}{num}',
                     zone=zone,
                     lane=lane_num,
-                    slot_type=slot_type,
+                    slot_type='car',
                     status='available'
                 ))
         db.session.add_all(slots)
         db.session.commit()
-        print(f"[Parkify] {len(slots)} parking slots seeded.")
+        print(f"[Parkify] {len(slots)} parking slots seeded (A01–A10, B01–B10).")
+    else:
+        # Remove any Zone C slots that may have been seeded previously
+        removed = ParkingSlot.query.filter_by(zone='C').filter(
+            ~ParkingSlot.parking_records.any()
+        ).all()
+        if removed:
+            for s in removed:
+                db.session.delete(s)
+            db.session.commit()
+            print(f"[Parkify] Removed {len(removed)} legacy Zone C slot(s).")
+        # Fix any existing slots with wrong type (bike/suv → car)
+        wrong_type = ParkingSlot.query.filter(
+            ParkingSlot.zone.in_(['A', 'B']),
+            ParkingSlot.slot_type != 'car'
+        ).all()
+        if wrong_type:
+            for s in wrong_type:
+                s.slot_type = 'car'
+            db.session.commit()
+            print(f"[Parkify] Fixed {len(wrong_type)} slot(s) to car type.")
 
 
 # ─────────────────────────────────────────────────────────────
@@ -272,12 +290,6 @@ def _register_routes(app):
     @role_required('user')
     def user_history():
         return render_template('user/history.html')
-
-    @app.route('/user/parking-slots')
-    @login_required
-    @role_required('user')
-    def user_parking():
-        return render_template('user/parking-slots.html')
 
     @app.route('/user/settings')
     @login_required
@@ -1012,17 +1024,43 @@ def _register_routes(app):
             balance=wallet.balance
         )
         db.session.add(tx)
+
+        # ── Nearest available slot — only camera-monitored slots (A01–A10, B01–B10) ──
+        # These 20 slots are the only ones visible to the AI detection camera.
+        CAMERA_SLOTS = (
+            [f'A{str(i).zfill(2)}' for i in range(1, 11)] +
+            [f'B{str(i).zfill(2)}' for i in range(1, 11)]
+        )
+        slot = (
+            ParkingSlot.query
+            .filter(
+                ParkingSlot.slot_code.in_(CAMERA_SLOTS),
+                ParkingSlot.status == 'available'
+            )
+            .order_by(ParkingSlot.lane.asc(), ParkingSlot.slot_code.asc())
+            .first()
+        )
+        recommended_slot = 'FULL'
+        recommended_zone = None
+        if slot:
+            slot.status = 'occupied'
+            db.session.add(ParkingRecord(vehicle_id=vehicle.id, slot_id=slot.id, status='active'))
+            recommended_slot = slot.slot_code
+            recommended_zone = slot.zone
+
         db.session.commit()
 
         # Gate opens
         return jsonify({
-            'status': 'gate_opened',
-            'message': f'Welcome {user.name}! Gate opened.',
-            'user': user.name,
-            'vehicle': vehicle.plate_number,
-            'rfid': vehicle.rfid_tag,
-            'entry_fee': ENTRY_FEE,
-            'balance': wallet.balance
+            'status':           'gate_opened',
+            'message':          f'Welcome {user.name}! Gate opened.',
+            'user':             user.name,
+            'vehicle':          vehicle.plate_number,
+            'rfid':             vehicle.rfid_tag,
+            'entry_fee':        ENTRY_FEE,
+            'balance':          wallet.balance,
+            'recommended_slot': recommended_slot,
+            'zone':             recommended_zone,
         })
 
 
@@ -1090,6 +1128,28 @@ def _register_routes(app):
         slot.status = 'available' if status=='empty' else status
         db.session.commit()
         return jsonify({'success':True,'message':f'Slot {slot.slot_code} → {slot.status}','slot_code':slot.slot_code,'status':slot.status})
+
+    @app.route('/gate/recommend', methods=['POST'])
+    def gate_recommend():
+        """IoT Camera: Receive nearest-slot recommendation for an incoming vehicle."""
+        data             = request.get_json(silent=True) or {}
+        vehicle_type     = str(data.get('vehicle_type', 'car')).strip().lower()
+        recommended_slot = str(data.get('recommended_slot', '')).strip()
+
+        if not recommended_slot:
+            return jsonify({'success': False, 'message': 'recommended_slot required'}), 400
+
+        # Optionally look up the slot for extra detail
+        slot = ParkingSlot.query.filter_by(slot_code=recommended_slot).first()
+        return jsonify({
+            'success':          True,
+            'vehicle_type':     vehicle_type,
+            'recommended_slot': recommended_slot,
+            'zone':             slot.zone      if slot else None,
+            'slot_type':        slot.slot_type if slot else None,
+            'status':           slot.status    if slot else None,
+            'message':          f'Recommended {recommended_slot} for {vehicle_type}',
+        })
 
     # Error handlers
     @app.errorhandler(404)

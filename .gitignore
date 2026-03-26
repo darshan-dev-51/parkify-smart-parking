@@ -13,3 +13,5 @@ env/
 .DS_Store
 *.log
 instance/
+*.mp4
+parking_lot.mp4.mp4

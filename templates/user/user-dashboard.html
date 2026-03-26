@@ -28,7 +28,7 @@
     <nav class="sidebar-nav">
       <div class="sidebar-section">Main</div>
       <a href="{{ url_for('user_dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
-      <a href="{{ url_for('user_parking') }}" class="nav-link"><i class="fas fa-parking"></i> Parking Slots</a>
+
       <div class="sidebar-section">Manage</div>
       <a href="{{ url_for('user_vehicles') }}" class="nav-link"><i class="fas fa-car"></i> My Vehicles</a>
       <a href="{{ url_for('user_wallet') }}" class="nav-link"><i class="fas fa-wallet"></i> Wallet</a>
@@ -53,7 +53,7 @@
     <main class="page-content">
       <div class="page-header">
         <div class="page-header-left"><h1>Welcome back! 👋</h1><p>Here's what's happening with your parking today.</p></div>
-        <div class="page-header-actions"><a href="{{ url_for('user_parking') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Book Slot</a></div>
+        <div class="page-header-actions"><a href="{{ url_for('user_slots') }}" class="btn btn-primary"><i class="fas fa-parking"></i> View Slots</a></div>
       </div>
       <!-- STATS -->
       <div class="stats-grid">
@@ -124,21 +124,7 @@
         </div>
       </div>
 
-      <!-- IOT: LIVE SLOT MAP -->
-      <div class="card" style="margin-top:0;">
-        <div class="card-header">
-          <h3><i class="fas fa-map-marked-alt" style="color:var(--success);margin-right:8px;"></i>Live Slot Status <span style="font-size:0.72rem;background:rgba(81,207,102,0.12);color:var(--success);padding:2px 8px;border-radius:20px;margin-left:6px;font-weight:600;">Live</span></h3>
-          <div style="display:flex;gap:16px;font-size:0.75rem;align-items:center;">
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#51cf66;margin-right:4px;"></span>Empty</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ff6b6b;margin-right:4px;"></span>Occupied</span>
-            <button class="btn btn-outline btn-sm" onclick="refreshLiveSlots()"><i class="fas fa-sync-alt"></i> Refresh</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div id="iot-lane-recommendation" style="margin-bottom:14px;padding:10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:0.82rem;"></div>
-          <div id="iot-slot-grid" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-        </div>
-      </div>
+
     </main>
   </div>
 </div>
@@ -190,7 +176,7 @@ async function updateSlotStatus(newStatus) {
     res_el.style.color='#2f9e44';
     res_el.innerHTML='<i class="fas fa-check-circle" style="color:#51cf66;"></i> '+d.message;
     showToast(d.message,'success');
-    refreshLiveSlots();
+    loadSlotDropdown();
   } else {
     res_el.style.color='#c92a2a';
     res_el.innerHTML='<i class="fas fa-times-circle"></i> '+(d.message||'Error');
@@ -198,50 +184,18 @@ async function updateSlotStatus(newStatus) {
   }
 }
 
-// ─── IoT: Refresh Live Slot Grid ──────────────────────────
-async function refreshLiveSlots() {
-  const grid = document.getElementById('iot-slot-grid');
-  const laneEl = document.getElementById('iot-lane-recommendation');
-  if(grid) grid.innerHTML='<span style="color:var(--text-muted);font-size:0.8rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</span>';
-
-  // Load slot status
-  const slots = await fetch('/slots/status').then(r=>r.json()).catch(()=>[]);
-  if(grid){
-    if(!slots.length){ grid.innerHTML='<span style="color:var(--text-muted);">No slots found.</span>'; }
-    else {
-      grid.innerHTML = slots.map(s=>{
-        const isEmpty = s.status==='empty'||s.status==='available';
-        const bg = isEmpty?'#51cf66':'#ff6b6b';
-        const icon = isEmpty?'fa-parking':'fa-car';
-        return `<div title="Slot ${s.slot_code} — Lane ${s.lane} — ${s.status}" style="width:52px;height:52px;border-radius:8px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.62rem;font-weight:700;color:#fff;cursor:default;transition:all 0.2s;">
-          <i class="fas ${icon}" style="font-size:0.85rem;margin-bottom:2px;"></i>
-          ${s.slot_code}
-        </div>`;
-      }).join('');
-    }
-  }
-
-  // Load lane recommendation
-  const lanes = await fetch('/lanes/recommendation').then(r=>r.json()).catch(()=>[]);
-  if(laneEl){
-    if(!lanes.length){ laneEl.innerHTML='<span style="color:var(--text-muted);">All slots occupied.</span>'; }
-    else {
-      const top = lanes[0];
-      const colors=['#51cf66','#339af0','#ffa94d'];
-      laneEl.innerHTML = '<strong style="margin-right:8px;"><i class="fas fa-star" style="color:#ffd43b;"></i> Recommended:</strong>'
-        + lanes.map((l,i)=>`<span style="display:inline-block;margin-right:10px;background:${colors[i%3]};color:#fff;padding:2px 10px;border-radius:12px;font-size:0.75rem;font-weight:700;">Lane ${l.lane}: ${l.empty_slots} free</span>`).join('');
-    }
-  }
-
-  // Also populate slot dropdown
+// ─── Populate Camera slot dropdown ────────────────────────
+async function loadSlotDropdown() {
   const sel = document.getElementById('cam-slot');
-  if(sel && slots.length){
+  if (!sel) return;
+  const slots = await fetch('/slots/status').then(r=>r.json()).catch(()=>[]);
+  if (slots.length) {
     sel.innerHTML = slots.map(s=>`<option value="${s.slot_id}">[${s.slot_code}] Lane ${s.lane} — ${s.status}</option>`).join('');
   }
 }
 
-// Auto-load IoT data after bridge ready
-document.addEventListener('DOMContentLoaded', ()=>{ setTimeout(refreshLiveSlots, 500); });
+// Auto-load slot dropdown on page ready
+document.addEventListener('DOMContentLoaded', ()=>{ setTimeout(loadSlotDropdown, 500); });
 </script>
 
 </body>
